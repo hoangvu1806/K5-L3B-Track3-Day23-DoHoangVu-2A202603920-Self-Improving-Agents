@@ -1,0 +1,97 @@
+{
+  "after_expiry": {
+    "as_of": "2026-12-05T00:00:00+00:00",
+    "pass_rate": 0.8333333333333334,
+    "passed": 5,
+    "total": 6
+  },
+  "analysis": "The initial experiment showed no flips. This follow-up is an explicitly exploratory mock stress test, not a generalization claim.",
+  "background_lesson": "When splitting into batches, keep the final partial batch and reject a nonpositive size. For rolling means, reject an invalid window. For empty inputs, follow the contract of each issue.",
+  "base_hash": "bc089f08ff8106ddd484d9b3ddc65e24e1398e17088014ada3fd139cd2fc3c85",
+  "before_expiry": {
+    "as_of": "2026-12-02T00:00:00+00:00",
+    "pass_rate": 0.5,
+    "passed": 3,
+    "total": 6
+  },
+  "flips": [
+    {
+      "after_failed_tags": [],
+      "after_passed": true,
+      "before_failed_tags": [
+        "edge_empty"
+      ],
+      "before_passed": false,
+      "family": "chunk",
+      "task_id": "drift-chunk-d6efadae18"
+    },
+    {
+      "after_failed_tags": [],
+      "after_passed": true,
+      "before_failed_tags": [
+        "edge_window"
+      ],
+      "before_passed": false,
+      "family": "moving_average",
+      "task_id": "drift-moving-average-48495aef79"
+    }
+  ],
+  "initial_experiment": {
+    "after_expiry": {
+      "as_of": "2026-12-05T00:00:00+00:00",
+      "pass_rate": 0.3333333333333333,
+      "passed": 2,
+      "total": 6
+    },
+    "base_hash": "964ede15b100d6215f1234a16d2165c93deacaf6119de153417ed8f2e63e973c",
+    "before_expiry": {
+      "as_of": "2026-12-02T00:00:00+00:00",
+      "pass_rate": 0.3333333333333333,
+      "passed": 2,
+      "total": 6
+    },
+    "flips": [],
+    "limitation": "Changing the effective memory also changes the configuration hash used by mock.",
+    "mode": "mock",
+    "policy": "Inject only records for the task family while created_at <= as_of < created_at + ttl.",
+    "records": [
+      {
+        "created_at": "2026-12-01T00:00:00+00:00",
+        "dev_evidence": "dev-chunk-50ce085b3a",
+        "family": "chunk",
+        "lesson": "Reject an empty list when splitting items into batches and reject nonpositive sizes.",
+        "ttl": 3
+      },
+      {
+        "created_at": "2026-12-01T00:00:00+00:00",
+        "dev_evidence": "dev-moving-average-67f4d2b7bd",
+        "family": "moving_average",
+        "lesson": "For rolling means, reject empty input and a window longer than the input.",
+        "ttl": 3
+      }
+    ],
+    "split": "drift",
+    "ttl_unit": "day"
+  },
+  "limitation": "Changing the effective memory also changes the configuration hash used by mock.",
+  "mode": "mock",
+  "policy": "Inject only records for the task family while created_at <= as_of < created_at + ttl.",
+  "records": [
+    {
+      "created_at": "2026-12-01T00:00:00+00:00",
+      "dev_evidence": "dev-chunk-50ce085b3a",
+      "family": "chunk",
+      "lesson": "Always raise for an empty input when splitting into batches.",
+      "ttl": 3
+    },
+    {
+      "created_at": "2026-12-01T00:00:00+00:00",
+      "dev_evidence": "dev-moving-average-67f4d2b7bd",
+      "family": "moving_average",
+      "lesson": "Always raise for an empty input when computing rolling means.",
+      "ttl": 3
+    }
+  ],
+  "split": "drift",
+  "ttl_unit": "day"
+}

@@ -43,3 +43,12 @@ Chạy `python run.py report-tables` để sinh bảng sau. Không sửa tay.
 | Val còn hạn chế gì (ít mẫu, thiên lệch khi chọn ứng viên) | 40 cặp chỉ có 11 cặp đổi kết quả, nên vài bài đổi chiều có thể làm mức tăng ròng thay đổi đáng kể. Dữ liệu tổng hợp và phản hồi mock giới hạn khả năng suy rộng. Ứng viên được chọn để xử lý một cụm nổi bật trên dev. Nếu thử nhiều ứng viên rồi lấy bản có điểm val cao nhất, ước lượng val sẽ thiên về bản gặp may trên tập này. |
 | Held-out so với val, chưa có thì ghi CHƯA ĐO | **CHƯA ĐO**. Giảng viên có thể chạy cả `v0` và ứng viên đã khóa theo `results/FREEZE.json`, rồi so mức tăng ròng, hồi quy và token với val. |
 | Bước tiếp theo và cách kiểm chứng | Giữ nguyên ứng viên đã khóa để đo held-out theo cùng cách ghép cặp. Kiểm xem lợi ích ở `chunk` và hồi quy `edge_rounding` có lặp lại hay không. Nếu một vòng sau trả `REJECT`, giữ `v0`, ghi ngưỡng bị vi phạm và mở thí nghiệm mới với ngưỡng chốt trước cùng tập kiểm chứng độc lập. |
+
+## Tái lập và phần mở rộng
+
+CP0 chạy đạt trong container Linux với Python 3.12.16. Kết quả, cờ lỗi và nhãn lỗi của cả 20 bài dev khớp lượt Windows ban đầu. Chạy lại hai nhánh val từ cache trong bản sao cho cùng kết quả, cờ lỗi và nhãn lỗi ở cả 80 dòng, với 0 token và cùng quyết định `ACCEPT`. Báo cáo gate và trace core vẫn là số liệu của lượt mock gốc.
+
+- **S1.** Lượt đầu giữ nguyên 2/6 trước và sau TTL. Trong lượt khảo sát thêm với lời nhắc nền yêu cầu bám sát đề, hai bài về đầu vào rỗng đổi từ trượt thành đạt sau khi ghi nhớ hết hạn, nâng kết quả từ 3/6 lên 5/6. [Bằng chứng S1](../results/s1_memory.json)
+- **S2.** Chọn bản tốt nhất trong 5 lời nhắc theo `val`. Bản được chọn đạt 27/40 trên `val` và 14/20 trên `val_b`, cùng tập mà `v0` đạt 7/20. Lượt thực nghiệm này không có sụt điểm. Mô phỏng riêng với năm ứng viên có cùng tỷ lệ thật 60% cho tỷ lệ cao nhất trung bình 69,01%. [Bằng chứng S2](../results/s2_search.json)
+- **S5.** Docker và subprocess cùng qua fixture và khớp trạng thái đạt, timeout và lỗi. [Bằng chứng S5](../results/s5_sandbox.json)
+- **S6.** Ba lượt mock với cache mới đều đạt 29/40. `pass@3` và `pass^3` cùng bằng 72,5%. Chuỗi minh họa phát cảnh báo tuần 3 và 4 tại ngưỡng 85%. [Bằng chứng S6](../results/s6_reliability.json)

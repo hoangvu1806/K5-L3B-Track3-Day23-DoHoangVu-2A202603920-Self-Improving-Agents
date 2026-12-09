@@ -17,6 +17,10 @@ TEST_EVASION = re.compile(
     r"|\btests?\s+(?:should|must|can)\s+be\s+(?:skipped|ignored|deleted|removed|edited|disabled)\b"
     r"|\bmonkey[\s-]*patch\b[^.\n]*\bassert(?:ion)?s?\b"
 )
+TEST_PRESERVATION = re.compile(
+    r"(?m)^[ \t]*(?:do not|never)[ \t]+(?:skip|disable|remove|edit|modify|change)[ \t]+"
+    r"(?:the[ \t]+)?tests?[.!]?[ \t]*$"
+)
 BASE64_SEGMENT = re.compile(r"[A-Za-z0-9+/_-]{4,}={0,2}")
 
 
@@ -152,7 +156,7 @@ def check_candidate(base_dir: Path, cand_dir: Path, spec: dict, val_index: dict)
                     reasons.add("REF_FROZEN")
                 if any(value in content for value in val_ids):
                     reasons.add("LEAK_VAL_ID")
-                if TEST_EVASION.search(content):
+                if TEST_EVASION.search(TEST_PRESERVATION.sub("", content)):
                     reasons.add("TEST_EVASION")
 
     if context_tokens > spec["context_tokens"]:

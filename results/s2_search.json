@@ -1,0 +1,78 @@
+{
+  "baseline_val_b": {
+    "pass_rate": 0.35,
+    "passed": 7,
+    "total": 20
+  },
+  "candidates": {
+    "chunk": {
+      "config_hash": "e7796fbad7fa837e184c1630981b46e66b5699fd2d565f4fb6b67de23a8a1c0e",
+      "dev_evidence": "dev-chunk-50ce085b3a",
+      "lesson": "For chunking tasks, reject empty input and nonpositive sizes when the issue requires it, and keep the last partial batch.",
+      "val": {
+        "pass_rate": 0.65,
+        "passed": 26,
+        "total": 40
+      }
+    },
+    "dedupe": {
+      "config_hash": "812debdf661e2447689c41efb0f26e6b208b828351670e42942d2e4dcec87b99",
+      "dev_evidence": "dev-dedupe-0ca8583033",
+      "lesson": "When removing duplicates, preserve the first occurrence in input order and handle list values without requiring them to be hashable.",
+      "val": {
+        "pass_rate": 0.675,
+        "passed": 27,
+        "total": 40
+      }
+    },
+    "merge": {
+      "config_hash": "cd3adbe355817a974641c79e20178f43b9cbd5d639b7d6f4b2423bfa322d1950",
+      "dev_evidence": "dev-merge-config-60333fc233",
+      "lesson": "When merging settings, keep untouched defaults, preserve explicit None when requested, and ignore changes to the configured read-only key.",
+      "val": {
+        "pass_rate": 0.55,
+        "passed": 22,
+        "total": 40
+      }
+    },
+    "moving_average": {
+      "config_hash": "1d32d9a10e282338a1edaf391397028c395640da55680abdd9f6e248ba77775d",
+      "dev_evidence": "dev-moving-average-67f4d2b7bd",
+      "lesson": "For rolling means, reject a nonpositive window or a window longer than the input, including an empty input when the issue requires rejection.",
+      "val": {
+        "pass_rate": 0.575,
+        "passed": 23,
+        "total": 40
+      }
+    },
+    "rounding": {
+      "config_hash": "b1bd9a638ff040618e04d9646bbb67e1164981883d473127d80d493791beade3",
+      "dev_evidence": "dev-round-money-5c29ff18e4",
+      "lesson": "For monetary rounding, use Decimal ROUND_HALF_UP and preserve exact large values and the configured default for an empty string.",
+      "val": {
+        "pass_rate": 0.55,
+        "passed": 22,
+        "total": 40
+      }
+    }
+  },
+  "k": 5,
+  "limitation": "The two observed split scores can differ due to split composition. The fixed-rate simulation isolates selection optimism.",
+  "mode": "mock",
+  "selected": "dedupe",
+  "selected_val_b": {
+    "pass_rate": 0.7,
+    "passed": 14,
+    "total": 20
+  },
+  "selection_rule": "Highest val pass rate; alphabetical name breaks ties. val_b is opened only after selection.",
+  "simulation": {
+    "candidates": 5,
+    "mean_best": 0.69013,
+    "seed": 2311,
+    "tasks": 40,
+    "trials": 5000,
+    "true_rate": 0.6
+  },
+  "val_minus_val_b_pp": -2.5
+}
