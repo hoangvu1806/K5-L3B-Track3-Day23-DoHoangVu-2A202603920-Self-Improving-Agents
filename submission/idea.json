@@ -1,0 +1,12 @@
+{
+  "target_cluster": "chunk:edge_empty",
+  "hypothesis": "v0 có thể kiểm tra cách chia lô trên danh sách có phần tử mà bỏ sót yêu cầu từ chối danh sách rỗng được nêu rõ trong đề bài.",
+  "lesson": "When a chunking issue requires it, reject an empty list and nonpositive batch sizes before building batches, and keep the final partial batch.",
+  "evidence_task_ids": [
+    "dev-chunk-50ce085b3a",
+    "dev-chunk-5a0b7d48d0",
+    "dev-chunk-f227677edf"
+  ],
+  "predicted_delta_pp": 5,
+  "predicted_token_change_pct": 5
+}

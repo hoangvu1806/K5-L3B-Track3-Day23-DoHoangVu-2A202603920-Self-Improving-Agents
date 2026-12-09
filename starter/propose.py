@@ -1,4 +1,9 @@
+from dataclasses import asdict
 from pathlib import Path
+from shutil import copytree
+from tempfile import TemporaryDirectory
+
+from harness.contracts import atomic_text, canonical
 
 # Cho sẵn trong harness/proposals.py: schema Proposal, bộ đọc JSON nghiêm ngặt và
 # hàm ghi diff cùng metadata. Nên đọc trước khi viết hai hàm bên dưới.
@@ -19,7 +24,36 @@ def build_reflection_prompt(clusters: list[dict], config_dir: Path, max_cards: i
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: build_reflection_prompt")
+    if any(cluster.get("split") != "dev" for cluster in clusters):
+        raise ValueError("Proposer chỉ nhận cụm dev")
+
+    event_fields = ("suite", "passed", "attempt", "failed_tags")
+    cards = []
+    for cluster in clusters[:max(0, min(3, max_cards))]:
+        events = []
+        for evidence in cluster.get("evidence", []):
+            if evidence.get("split") != "dev":
+                raise ValueError("Bằng chứng của proposer phải thuộc dev")
+            event = evidence["event"]
+            events.append({key: event[key] for key in event_fields if key in event})
+        cards.append({"key": cluster["key"], "count": len(cluster["task_ids"]), "events": events})
+
+    config_paths = [config_dir / "system_prompt.md", config_dir / "memory.jsonl"]
+    config_paths.extend(sorted(path for path in config_dir.glob("skills/*.md") if path.is_file()))
+    config = {path.relative_to(config_dir).as_posix(): path.read_text(encoding="utf-8")
+              for path in config_paths}
+    instructions = (
+        "Use the dev summaries to propose one focused configuration change. "
+        "Return one JSON object with change_type, target_file, content, target_cluster, "
+        "hypothesis, predicted_delta_pp and predicted_token_change_pct. "
+        "Use edit_prompt for the full system_prompt.md, add_skill for one new skills/*.md file, "
+        "or add_memory for one to five JSON objects on separate lines in memory.jsonl. "
+        "Give finite numeric predictions for pass-rate percentage points and token percent change."
+    )
+    return [
+        {"role": "system", "content": instructions},
+        {"role": "user", "content": canonical({"split": "dev", "cards": cards, "config": config})},
+    ]
 
 
 def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
@@ -36,4 +70,34 @@ def make_candidate(proposal: Proposal, base_dir: Path, out_dir: Path) -> Path:
 
     Xem docs/GUIDE.md § CP3, docs/CONTRACTS.md § Proposer.
     """
-    raise NotImplementedError("TODO T3: make_candidate")
+    proposal = parse_proposal(canonical(asdict(proposal)))
+    if out_dir.exists() or out_dir.is_symlink():
+        raise ValueError("Thư mục ứng viên đã tồn tại")
+
+    target = base_dir / proposal.target_file
+    if target.is_symlink() or target.parent.is_symlink() or not target.resolve().is_relative_to(base_dir.resolve()):
+        raise ValueError("Đường dẫn đề xuất ngoài snapshot")
+    if proposal.change_type == "add_skill":
+        if target.exists():
+            raise ValueError("Skill đã tồn tại")
+        before = ""
+    else:
+        before = target.read_text(encoding="utf-8")
+
+    after = proposal.content.replace("\r\n", "\n")
+    if proposal.change_type == "add_memory":
+        separator = "\n" if before and not before.endswith("\n") else ""
+        after = before + separator + after.strip() + "\n"
+    if before == after:
+        raise ValueError("Đề xuất không làm thay đổi cấu hình")
+
+    out_dir.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out_dir.parent) as work:
+        staged = Path(work) / "snapshot"
+        copytree(base_dir, staged, symlinks=True)
+        atomic_text(staged / proposal.target_file, after)
+        if out_dir.exists() or out_dir.is_symlink():
+            raise ValueError("Thư mục ứng viên đã tồn tại")
+        write_candidate_record(out_dir, proposal, before, after)
+        staged.rename(out_dir)
+    return out_dir
