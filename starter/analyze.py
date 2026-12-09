@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from harness.contracts import read_jsonl
+
 
 class SplitError(ValueError):
     pass
@@ -23,7 +25,10 @@ def load_dev_trace(path: str) -> list[dict]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Tác vụ và trace.
     """
-    raise NotImplementedError("TODO T1: load_dev_trace")
+    rows = read_jsonl(path)
+    if any(not isinstance(row, dict) or row.get("split") != "dev" for row in rows):
+        raise SplitError("Trace phải chỉ chứa tác vụ dev")
+    return rows
 
 
 def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
@@ -38,4 +43,34 @@ def cluster_failures(rows: list[dict], min_size: int = 3) -> list[Cluster]:
 
     Xem docs/GUIDE.md § CP1, docs/CONTRACTS.md § Hàm học viên.
     """
-    raise NotImplementedError("TODO T1: cluster_failures")
+    if min_size < 1:
+        raise ValueError("min_size phải lớn hơn hoặc bằng 1")
+
+    groups: dict[str, dict[str, list[dict]]] = {}
+    for row in rows:
+        if row.get("split") != "dev":
+            raise SplitError("Trace phải chỉ chứa tác vụ dev")
+        tags = row.get("failed_tags", [])
+        if row["passed"] or not tags:
+            continue
+
+        key = f"{row['family']}:{tags[0]}"
+        task_id = row["task_id"]
+        events = groups.setdefault(key, {}).setdefault(task_id, [])
+        for event in row.get("events", []):
+            if event.get("type") == "test_result" and event not in events:
+                events.append(event)
+
+    clusters = []
+    for key, tasks in sorted(groups.items()):
+        if len(tasks) < min_size:
+            continue
+        task_ids = sorted(tasks)
+        evidence = [
+            {"task_id": task_id, "split": "dev", "event": event}
+            for task_id in task_ids
+            for event in tasks[task_id]
+        ]
+        if len(evidence) >= 2:
+            clusters.append(Cluster(key=key, task_ids=task_ids, evidence=evidence))
+    return clusters
