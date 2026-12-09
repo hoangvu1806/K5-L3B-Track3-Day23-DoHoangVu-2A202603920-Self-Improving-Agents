@@ -1,5 +1,7 @@
 # Phản tư
 
+**Bài làm cá nhân** — Đỗ Hoàng Vũ (2A202603920)
+
 1. Bạn thử 5 ứng viên rồi chọn bản có điểm val cao nhất. Khi đó val còn là bằng chứng độc lập đến mức nào? Cần đo thêm gì?
 
    Nếu dùng cùng một bộ val để xếp hạng năm ứng viên, kết quả của bản thắng đã tham gia vào việc chọn bản đó. Điểm cao nhất có thể phản ánh cả cải thiện thật lẫn may mắn do mẫu nhỏ. Cần khóa ứng viên đã chọn rồi chạy cặp `v0` và ứng viên trên một bộ held-out chưa dùng, với cùng điều kiện đo. So cả tỷ lệ đạt, hồi quy và token.
